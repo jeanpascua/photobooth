@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A holiday photo strip maker that runs in your browser. Photos never leave your device.">
+<meta name="theme-color" content="#4e1119">
 <title>Holiday Photobooth</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@600&family=Special+Elite&display=swap">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/dancing-script-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
 </head>
 <body>
 
@@ -15,7 +18,7 @@
 <section id="introView" class="intro">
   <div id="snow" class="snow" aria-hidden="true"></div>
   <h1>Holiday Photobooth</h1>
-  <button id="gift" class="gift" aria-label="Open the present to start">
+  <button id="gift" type="button" class="gift" aria-label="Open the present to start">
     <span class="lid"><span class="bow"></span></span>
     <span class="box"></span>
   </button>
@@ -32,11 +35,7 @@
   <section id="cameraView">
     <div class="cam-settings">
       <label>Layout
-        <select id="layoutSel">
-          <option value="strip4">Strip of 4</option>
-          <option value="strip3">Strip of 3</option>
-          <option value="grid">2 x 2 grid</option>
-        </select>
+        <select id="layoutSel"></select>
       </label>
       <label>Timer
         <select id="timerSel">
@@ -57,12 +56,17 @@
 
     <div id="thumbs" class="thumbs"></div>
     <div class="row">
-      <button id="startBtn" class="primary">Start</button>
+      <button id="startBtn" class="primary" type="button">Start</button>
     </div>
   </section>
 
   <!-- Editor -->
   <section id="editorView" hidden>
+    <div class="actions">
+      <button id="saveBtn" class="primary" type="button">Download</button>
+      <button id="shareBtn" type="button">Share</button>
+      <button id="restartBtn" class="ghost" type="button">Start over</button>
+    </div>
     <div class="editor">
       <div class="strip-wrap">
         <div class="strip-box">
@@ -70,6 +74,7 @@
           <div id="wrapper" class="wrapper"><span>unwrapping...</span></div>
         </div>
         <p class="hint">Tap a sticker to select it, drag to move.</p>
+        <div class="row small" id="redoRow"></div>
       </div>
 
       <div class="panel">
@@ -109,7 +114,7 @@
           <div id="stickers" class="stickers"></div>
           <div class="row left">
             <input id="customEmoji" type="text" maxlength="8" placeholder="Any emoji" class="short">
-            <button id="addEmoji">Add</button>
+            <button id="addEmoji" type="button">Add</button>
           </div>
           <div class="row left small">
             <button id="stSmaller" disabled>Smaller</button>
@@ -125,12 +130,7 @@
           <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026">
           <div class="grid2">
             <label>Font
-              <select id="fontSel">
-                <option value="serif">Classic</option>
-                <option value="script">Script</option>
-                <option value="round">Rounded</option>
-                <option value="type">Typewriter</option>
-              </select>
+              <select id="fontSel"></select>
             </label>
             <label>Second line
               <select id="line2Sel">
@@ -143,19 +143,12 @@
           <input id="line2Text" type="text" maxlength="40" placeholder="Second line text" hidden>
         </details>
 
-        <div class="row left">
-          <button id="saveBtn" class="primary">Save the strip</button>
-          <button id="shareBtn">Share</button>
-        </div>
-        <div class="row left small" id="redoRow"></div>
-        <div class="row left">
-          <button id="restartBtn" class="ghost">Start over</button>
-        </div>
       </div>
     </div>
   </section>
 </main>
 
-<script src="app.js"></script>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="noscript">This photobooth needs JavaScript turned on.</p></noscript>
 </body>
 </html>

@@ -1,3 +1,23 @@
+/* Fonts are self-hosted: no third-party requests, and they work offline. */
+@font-face {
+  font-family: "Dancing Script";
+  src: url(fonts/dancing-script-700.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fredoka";
+  src: url(fonts/fredoka-600.woff2) format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Special Elite";
+  src: url(fonts/special-elite-400.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --bg: #fbf6ee;
   --ink: #2b2420;
@@ -260,3 +280,42 @@ summary {
 
 .stickers { display: flex; flex-wrap: wrap; gap: 6px; }
 .stickers button { font-size: 1.4rem; padding: 4px 8px; border-radius: 10px; line-height: 1.2; }
+
+/* ---------- quick actions ---------- */
+
+.actions {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin-bottom: 16px;
+}
+.actions button { min-width: 120px; }
+.actions .primary { font-weight: 600; }
+@media (max-width: 760px) {
+  .actions {
+    position: sticky; top: 0; z-index: 5;
+    margin: 0 -16px 14px; padding: 10px 16px;
+    background: rgba(251, 246, 238, .94);
+    border-bottom: 1px solid var(--line);
+  }
+  .actions button { flex: 1; min-width: 0; }
+  .strip-wrap { position: static; }
+  #strip { max-height: 70vh; }
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--ink); color: #fff;
+  padding: 10px 18px; border-radius: 999px;
+  font-size: .9rem; z-index: 20;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+
+.noscript { text-align: center; padding: 40px 16px; }
+
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

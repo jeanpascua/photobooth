@@ -1,0 +1,11 @@
+{
+  "name": "Holiday Photobooth",
+  "short_name": "Photobooth",
+  "description": "Holiday photo strips, made in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#4e1119",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fileName, canShareFiles, shareBlob, downloadBlob } from "../src/share.js";
+
+const png = () => new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" });
+
+test("fileName uses the local date, zero padded", () => {
+  assert.equal(fileName(new Date(2026, 0, 5, 23, 59)), "photobooth-2026-01-05.png");
+  assert.equal(fileName(new Date(2026, 11, 24)), "photobooth-2026-12-24.png");
+});
+
+test("canShareFiles", () => {
+  assert.equal(canShareFiles(undefined), false);
+  assert.equal(canShareFiles({}), false);
+  assert.equal(canShareFiles({ canShare: () => true }), true);
+  assert.equal(canShareFiles({ canShare: () => { throw new Error("x"); } }), false);
+});
+
+test("shareBlob: shared", async () => {
+  let got;
+  const nav = { canShare: () => true, share: async (data) => { got = data; } };
+  assert.equal(await shareBlob(png(), "a.png", nav), "shared");
+  assert.equal(got.files[0].name, "a.png");
+  assert.equal(got.files[0].type, "image/png");
+});
+
+test("shareBlob: user closed the sheet", async () => {
+  const nav = { canShare: () => true, share: async () => { throw Object.assign(new Error(), { name: "AbortError" }); } };
+  assert.equal(await shareBlob(png(), "a.png", nav), "cancelled");
+});
+
+test("shareBlob: other errors", async () => {
+  const nav = { canShare: () => true, share: async () => { throw Object.assign(new Error(), { name: "NotAllowedError" }); } };
+  assert.equal(await shareBlob(png(), "a.png", nav), "failed");
+});
+
+test("shareBlob: unsupported", async () => {
+  assert.equal(await shareBlob(png(), "a.png", {}), "unsupported");
+  assert.equal(await shareBlob(png(), "a.png", { canShare: () => false }), "unsupported");
+});
+
+test("downloadBlob clicks a link with the file name", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const clicked = [];
+  const revoked = [];
+  const doc = {
+    body: { append() {} },
+    createElement: () => ({ click() { clicked.push(this.download); }, remove() {} }),
+  };
+  const urls = { createObjectURL: () => "blob:1", revokeObjectURL: (u) => revoked.push(u) };
+  downloadBlob(png(), "strip.png", doc, urls);
+  assert.deepEqual(clicked, ["strip.png"]);
+  t.mock.timers.tick(30000);
+  assert.deepEqual(revoked, [], "URL must survive a slow tap on the save prompt");
+  t.mock.timers.tick(30000);
+  assert.deepEqual(revoked, ["blob:1"]);
+});
