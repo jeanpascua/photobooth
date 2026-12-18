@@ -159,8 +159,55 @@ function refreshStickerButtons() {
 
 function selectSticker(i) {
   board.select(i);
+  if (i >= 0) openTabFor("stickers");
   refreshStickerButtons();
   requestRender();
+}
+
+// ---------- phone tabs ----------
+// On phones the panel sections become a bottom tab bar so the strip stays on
+// screen while editing. Tapping the open tab again folds the sheet away and
+// gives the strip the room. Wider screens keep every section open.
+
+const phone = matchMedia("(max-width: 760px)");
+const sections = [...document.querySelectorAll(".panel details")];
+let openTab = () => {};
+let openTabFor = () => {};
+
+function setupTabs() {
+  const bar = $("tabs");
+  let current = -1;
+  const buttons = sections.map((d, i) => {
+    const label = d.dataset.tab[0].toUpperCase() + d.dataset.tab.slice(1);
+    const b = el("button", { type: "button", textContent: label });
+    b.setAttribute("role", "tab");
+    b.onclick = () => openTab(i === current ? -1 : i);
+    bar.append(b);
+    return b;
+  });
+  openTab = (i) => {
+    if (!phone.matches) return;
+    current = i;
+    sections.forEach((d, j) => (d.open = j === i));
+    buttons.forEach((b, j) => {
+      b.classList.toggle("active", j === i);
+      b.setAttribute("aria-selected", String(j === i));
+    });
+    $("editorView").classList.toggle("sheet-open", i >= 0);
+  };
+  openTabFor = (name) => {
+    const i = sections.findIndex((d) => d.dataset.tab === name);
+    if (i >= 0 && i !== current) openTab(i);
+  };
+  const apply = () => {
+    if (phone.matches) openTab(-1);
+    else {
+      sections.forEach((d) => (d.open = true));
+      $("editorView").classList.remove("sheet-open");
+    }
+  };
+  phone.addEventListener("change", apply);
+  apply();
 }
 
 function addSticker(emoji) {
@@ -521,10 +568,7 @@ buildFilters();
 setLayout("strip4");
 video.classList.add("mirrored");
 showView("camera");
-// Phones: fold the editor panels so the strip and Download show first.
-if (matchMedia("(max-width: 760px)").matches) {
-  document.querySelectorAll(".panel details").forEach((d) => (d.open = false));
-}
+setupTabs();
 document.fonts.ready.then(requestRender);
 
 // Exposed for the screenshot harness and for poking around in devtools.

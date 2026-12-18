@@ -78,7 +78,8 @@
       </div>
 
       <div class="panel">
-        <details open>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Edit"></div>
+        <details open data-tab="theme">
           <summary>Theme</summary>
           <div id="presets" class="presets"></div>
           <div class="grid2">
@@ -104,12 +105,12 @@
           </div>
         </details>
 
-        <details open>
+        <details open data-tab="filter">
           <summary>Photo filter</summary>
           <div id="filters" class="chips"></div>
         </details>
 
-        <details open>
+        <details open data-tab="stickers">
           <summary>Stickers</summary>
           <div id="stickers" class="stickers"></div>
           <div class="row left">
@@ -125,7 +126,7 @@
           </div>
         </details>
 
-        <details open>
+        <details open data-tab="caption">
           <summary>Caption</summary>
           <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026">
           <div class="grid2">
