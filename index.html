@@ -4,61 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Holiday Photobooth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@600&family=Special+Elite&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Holiday Photobooth</h1>
-  <p class="sub">4 shots, pick a frame, add stickers, save the strip.</p>
-</header>
 
-<main>
-  <!-- Camera view -->
+<!-- Intro: unwrap the gift to start -->
+<section id="introView" class="intro">
+  <div id="snow" class="snow" aria-hidden="true"></div>
+  <h1>Holiday Photobooth</h1>
+  <button id="gift" class="gift" aria-label="Open the present to start">
+    <span class="lid"><span class="bow"></span></span>
+    <span class="box"></span>
+  </button>
+  <p class="tap">tap the present to start</p>
+</section>
+
+<main id="app" hidden>
+  <header class="bar">
+    <span class="logo">Holiday Photobooth</span>
+    <span id="counter" class="counter"></span>
+  </header>
+
+  <!-- Camera -->
   <section id="cameraView">
+    <div class="cam-settings">
+      <label>Layout
+        <select id="layoutSel">
+          <option value="strip4">Strip of 4</option>
+          <option value="strip3">Strip of 3</option>
+          <option value="grid">2 x 2 grid</option>
+        </select>
+      </label>
+      <label>Timer
+        <select id="timerSel">
+          <option value="3">3 sec</option>
+          <option value="5">5 sec</option>
+          <option value="10">10 sec</option>
+        </select>
+      </label>
+      <label class="check"><input id="mirror" type="checkbox" checked> Mirror</label>
+    </div>
+
     <div class="stage">
       <video id="video" autoplay playsinline muted></video>
       <div id="countdown" class="countdown"></div>
       <div id="flash" class="flash"></div>
       <div id="camMsg" class="cam-msg"></div>
     </div>
-    <div class="dots" id="dots"></div>
+
+    <div id="thumbs" class="thumbs"></div>
     <div class="row">
-      <button id="startBtn" class="primary">Start (4 shots)</button>
+      <button id="startBtn" class="primary">Start</button>
     </div>
-    <p class="hint">3 second countdown before each shot.</p>
   </section>
 
-  <!-- Editor view -->
+  <!-- Editor -->
   <section id="editorView" hidden>
     <div class="editor">
       <div class="strip-wrap">
-        <canvas id="strip"></canvas>
+        <div class="strip-box">
+          <canvas id="strip"></canvas>
+          <div id="wrapper" class="wrapper"><span>unwrapping...</span></div>
+        </div>
         <p class="hint">Tap a sticker to select it, drag to move.</p>
       </div>
 
       <div class="panel">
-        <h2>Frame</h2>
-        <div id="frames" class="frames"></div>
+        <details open>
+          <summary>Theme</summary>
+          <div id="presets" class="presets"></div>
+          <div class="grid2">
+            <label>Pattern <select id="patternSel"></select></label>
+            <label>Background <input id="bgColor" type="color"></label>
+            <label>Decoration <input id="accentColor" type="color"></label>
+            <label>Text <input id="textColor" type="color"></label>
+            <label>Photo corners
+              <select id="cornerSel">
+                <option value="0">Square</option>
+                <option value="14" selected>Soft</option>
+                <option value="40">Round</option>
+              </select>
+            </label>
+            <label>Photo edge
+              <select id="edgeSel">
+                <option value="none">None</option>
+                <option value="white" selected>White</option>
+                <option value="dark">Dark</option>
+                <option value="accent">Decoration color</option>
+              </select>
+            </label>
+          </div>
+        </details>
 
-        <h2>Stickers</h2>
-        <div id="stickers" class="stickers"></div>
-        <div class="row small">
-          <button id="stSmaller" disabled>Smaller</button>
-          <button id="stBigger" disabled>Bigger</button>
-          <button id="stRotate" disabled>Rotate</button>
-          <button id="stRemove" disabled>Remove</button>
-        </div>
+        <details open>
+          <summary>Photo filter</summary>
+          <div id="filters" class="chips"></div>
+        </details>
 
-        <h2>Caption</h2>
-        <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026">
-        <label class="check"><input id="showDate" type="checkbox" checked> Show date</label>
+        <details open>
+          <summary>Stickers</summary>
+          <div id="stickers" class="stickers"></div>
+          <div class="row left">
+            <input id="customEmoji" type="text" maxlength="8" placeholder="Any emoji" class="short">
+            <button id="addEmoji">Add</button>
+          </div>
+          <div class="row left small">
+            <button id="stSmaller" disabled>Smaller</button>
+            <button id="stBigger" disabled>Bigger</button>
+            <button id="stRotate" disabled>Rotate</button>
+            <button id="stFront" disabled>To front</button>
+            <button id="stRemove" disabled>Remove</button>
+          </div>
+        </details>
 
-        <div class="row">
+        <details open>
+          <summary>Caption</summary>
+          <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026">
+          <div class="grid2">
+            <label>Font
+              <select id="fontSel">
+                <option value="serif">Classic</option>
+                <option value="script">Script</option>
+                <option value="round">Rounded</option>
+                <option value="type">Typewriter</option>
+              </select>
+            </label>
+            <label>Second line
+              <select id="line2Sel">
+                <option value="date">Today's date</option>
+                <option value="custom">Custom text</option>
+                <option value="none">Nothing</option>
+              </select>
+            </label>
+          </div>
+          <input id="line2Text" type="text" maxlength="40" placeholder="Second line text" hidden>
+        </details>
+
+        <div class="row left">
           <button id="saveBtn" class="primary">Save the strip</button>
           <button id="shareBtn">Share</button>
         </div>
-        <div class="row small" id="redoRow"></div>
-        <div class="row">
+        <div class="row left small" id="redoRow"></div>
+        <div class="row left">
           <button id="restartBtn" class="ghost">Start over</button>
         </div>
       </div>
