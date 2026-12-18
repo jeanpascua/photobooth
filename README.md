@@ -102,6 +102,7 @@ Add an entry to `PRESETS` in `src/render/themes.js` with a name, a pattern key, 
 ## Browser notes
 
 - Works in current Chrome, Edge, Firefox and Safari, desktop and mobile.
+- Checked with Playwright on Chromium, Firefox and WebKit (the Safari engine) at phone, tablet, phone-on-its-side and laptop sizes. A full camera session using each browser's fake webcam passes in Chromium and Firefox.
 - The Share button only appears where the browser can share image files (most phones). Desktop Firefox gets Download only.
 - On iPhone, Share then "Save Image" puts the strip in your Photos.
 - If the camera is blocked, the page tells you how to allow it.

@@ -291,6 +291,11 @@ summary {
 .actions .primary { font-weight: 600; }
 .tabs { display: none; }
 
+/* Short landscape screens (phone on its side): shrink the strip so it fits without scrolling. */
+@media (min-width: 761px) and (max-height: 520px) {
+  #strip { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+}
+
 @media (max-width: 760px) {
   .actions {
     position: sticky; top: 0; z-index: 5;
