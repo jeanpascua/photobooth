@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Photobooth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Holiday Photobooth</h1>
+  <p class="sub">4 shots, pick a frame, add stickers, save the strip.</p>
+</header>
+
+<main>
+  <!-- Camera view -->
+  <section id="cameraView">
+    <div class="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <div id="countdown" class="countdown"></div>
+      <div id="flash" class="flash"></div>
+      <div id="camMsg" class="cam-msg"></div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="row">
+      <button id="startBtn" class="primary">Start (4 shots)</button>
+    </div>
+    <p class="hint">3 second countdown before each shot.</p>
+  </section>
+
+  <!-- Editor view -->
+  <section id="editorView" hidden>
+    <div class="editor">
+      <div class="strip-wrap">
+        <canvas id="strip"></canvas>
+        <p class="hint">Tap a sticker to select it, drag to move.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Frame</h2>
+        <div id="frames" class="frames"></div>
+
+        <h2>Stickers</h2>
+        <div id="stickers" class="stickers"></div>
+        <div class="row small">
+          <button id="stSmaller" disabled>Smaller</button>
+          <button id="stBigger" disabled>Bigger</button>
+          <button id="stRotate" disabled>Rotate</button>
+          <button id="stRemove" disabled>Remove</button>
+        </div>
+
+        <h2>Caption</h2>
+        <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026">
+        <label class="check"><input id="showDate" type="checkbox" checked> Show date</label>
+
+        <div class="row">
+          <button id="saveBtn" class="primary">Save the strip</button>
+          <button id="shareBtn">Share</button>
+        </div>
+        <div class="row small" id="redoRow"></div>
+        <div class="row">
+          <button id="restartBtn" class="ghost">Start over</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
