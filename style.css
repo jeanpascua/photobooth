@@ -286,6 +286,36 @@ video.mirrored { transform: scaleX(-1); }
 }
 .cam-msg.show { display: grid; }
 
+/* Only shown on an upright phone, where the camera's tall picture gets its
+   top and bottom cut off to fit the 4:3 photo. */
+.cam-tip { display: none; text-align: center; font-size: .82rem; color: var(--ink-muted); margin: 12px 0 0; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .cam-tip { display: block; }
+}
+
+/* Phone on its side, propped up for a group: the preview takes the full
+   height so everyone can see themselves, and the controls move to the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #cameraView:not([hidden]) {
+    position: fixed; inset: 0; z-index: 10;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px;
+    padding: 10px max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left));
+    background: var(--bg);
+  }
+  #cameraView .stage {
+    grid-column: 1; grid-row: 1 / span 4;
+    height: calc(100vh - 20px); height: calc(100dvh - 20px);
+    width: auto; max-width: none;
+    border-radius: var(--r-lg);
+  }
+  #cameraView > :not(.stage) { grid-column: 2; }
+  #cameraView .cam-settings { margin: 0 auto; padding: 8px; gap: 8px; }
+  #cameraView .thumbs { margin: 0; gap: 6px; }
+  #cameraView .thumbs .t { width: 52px; }
+  #cameraView .row { margin: 0; }
+  #cameraView #startBtn { min-width: 140px; min-height: 48px; }
+}
+
 .thumbs { display: flex; justify-content: center; gap: 10px; margin: 18px 0 4px; }
 .thumbs .t {
   width: 76px; aspect-ratio: 4 / 3;
