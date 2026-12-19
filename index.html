@@ -89,7 +89,15 @@
         </div>
 
         <div class="pane" data-tab="text" data-label="Text" role="tabpanel">
-          <input id="caption" type="text" maxlength="32" value="Merry Christmas 2026" placeholder="Type a caption" aria-label="Caption">
+          <div class="cap-head">
+            <label for="caption">Caption</label>
+            <span id="capCount" class="cap-count">20/32</span>
+            <button id="capDone" class="primary cap-done" type="button">Done</button>
+          </div>
+          <div class="cap-field">
+            <input id="caption" type="text" maxlength="32" value="Merry Christmas 2026" placeholder="Type a caption" enterkeyhint="done" autocomplete="off">
+            <button id="capClear" class="cap-clear" type="button" aria-label="Clear caption">&times;</button>
+          </div>
         </div>
 
       </div>

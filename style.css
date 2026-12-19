@@ -543,11 +543,35 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 .sticker-tools { display: flex; gap: 6px; }
 .sticker-tools button { flex: 1; min-width: 0; min-height: 40px; padding: 6px 4px; font-size: .84rem; }
 
-#caption { min-height: 46px; font-size: 1rem; }
+/* caption: label and counter on top, a big field with a clear button */
+.pane[data-tab="text"] { justify-content: center; gap: 8px; }
+.cap-head { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.cap-head label { font-size: .85rem; font-weight: 600; color: var(--ink-muted); }
+.cap-count { margin-left: auto; font-size: .8rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.cap-done { display: none; min-height: 34px; padding: 4px 18px; }
+.cap-field { position: relative; }
+#caption {
+  min-height: 50px; padding: 10px 48px 10px 16px;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md);
+}
+#caption:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(15, 82, 58, .15); }
+.cap-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; min-height: 0; padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--ink-muted);
+  font-size: 1.3rem; line-height: 1;
+}
+.cap-clear[hidden] { display: none; }
 /* While typing on a phone, hide the top buttons so the strip stays in view. */
 #editorView.typing .actions, #editorView.typing #redoRow { display: none; }
 #editorView.typing .strip-wrap { padding-top: 8px; }
 #editorView.typing .pane { height: auto; padding-bottom: 8px; }
+#editorView.typing .cap-done { display: inline-flex; align-items: center; }
+#editorView.typing .panel { padding-top: 10px; }
 #editorView.typing .tabs { display: none; }
 
 /* ---------- quick actions ---------- */

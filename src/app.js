@@ -516,6 +516,17 @@ function wire() {
   // Every strip starts with a holiday caption; people can change or clear it.
   cap.value = `Merry Christmas ${new Date().getFullYear()}`;
   cap.addEventListener("focus", () => cap.select());
+  const capInfo = () => {
+    $("capCount").textContent = `${cap.value.length}/${cap.maxLength}`;
+    $("capClear").hidden = !cap.value;
+  };
+  cap.addEventListener("input", capInfo);
+  capInfo();
+  // Keep the keyboard open on clear; Done closes it.
+  $("capClear").addEventListener("pointerdown", (e) => e.preventDefault());
+  $("capClear").onclick = () => { cap.value = ""; capInfo(); requestRender(); cap.focus(); };
+  $("capDone").addEventListener("pointerdown", (e) => e.preventDefault());
+  $("capDone").onclick = () => cap.blur();
   const typing = matchMedia("(max-width: 760px)");
   cap.addEventListener("focus", () => { if (typing.matches) $("editorView").classList.add("typing"); });
   cap.addEventListener("blur", () => {

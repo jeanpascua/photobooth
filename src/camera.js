@@ -1,7 +1,9 @@
 // Webcam wrapper. mediaDevices is injected so it can be faked in tests.
 
+// 16:9 asks for the wide view, so the saved 4:3 box has camera picture
+// around it both upright and sideways.
 const CONSTRAINTS = {
-  video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+  video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
   audio: false,
 };
 
