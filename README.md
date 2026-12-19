@@ -12,6 +12,7 @@ Photos never leave your device. There is no server, no account and no tracking. 
 
 - Layouts: strip of 4, strip of 3, or a 2 x 2 grid
 - Timer (3, 5 or 10 s) and mirror toggle
+- Phone on its side: the camera preview fills the screen height, with the controls on the right, so a propped-up phone shows the whole group. Upright phones get a tip to turn sideways, since the camera's tall picture loses its top and bottom to fit 4:3.
 - 8 preset themes, or mix your own pattern, background, decoration and text colors
 - Photo corners and photo edge color
 - Filters: Cozy, Film, Frosty, Cocoa, B&W, Glow
@@ -19,6 +20,7 @@ Photos never leave your device. There is no server, no account and no tracking. 
 - Caption in 4 fonts, with a second line (date, your own text, or nothing)
 - Redo a single shot without retaking the rest
 - Download as PNG, or Share on phones that support it (falls back to download)
+- Opened from Messenger, Facebook or Instagram, it moves itself to your phone's real browser (see Browser notes)
 
 ## Light on purpose
 
@@ -55,7 +57,7 @@ src/
   app.js              wires the page to everything below (the only file that touches the DOM)
   camera.js           start/stop the webcam, crop a frame to 4:3
   stickers.js         StickerBoard: add, hit test, move, scale, rotate, remove
-  share.js            file name, Web Share API, download fallback
+  share.js            file name, Web Share API, download fallback, in-app browser check and the link out of it
   core/
     color.js          hex parsing, shading
     random.js         seeded random numbers, so a strip looks the same every redraw
@@ -106,6 +108,11 @@ Add an entry to `PRESETS` in `src/render/themes.js` with a name, a pattern key, 
 - The Share button only appears where the browser can share image files (most phones). Desktop Firefox gets Download only.
 - On iPhone, Share then "Save Image" puts the strip in your Photos.
 - If the camera is blocked, the page tells you how to allow it.
+- Turning sideways needs auto-rotate on in the phone's settings.
+- Messenger, Facebook and Instagram open links in their own built-in browser. It ignores downloads and stays upright, so turning the phone does nothing and photos come out sideways.
+- In those apps the page jumps to your phone's browser on load (an `intent://` link on Android, `x-safari-https://` on iPhone). If the app blocks the jump, a screen shows up after 1.5 s with an "Open in browser" button, a tip to tap ⋯ and pick Open in browser, and "Continue here anyway".
+- If you stay in the built-in browser, Download shows the strip full size. Press and hold it to save.
+- Tested on a Samsung S25 in Messenger: the jump to the browser and press-and-hold save both work. Not tested on iPhone yet.
 
 ## License
 
