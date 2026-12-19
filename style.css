@@ -409,6 +409,9 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
    left and one tab of tools shows at a time, so the page never scrolls. */
 #editorView:not([hidden]) {
   position: fixed; inset: 0; z-index: 10;
+  /* --app-h and --app-top follow the visible area, so the phone keyboard
+     never sits on top of the tools. */
+  top: var(--app-top, 0); bottom: auto; height: var(--app-h, 100dvh);
   display: flex; flex-direction: column;
   background: var(--bg);
   padding-bottom: env(safe-area-inset-bottom);
@@ -541,6 +544,11 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 .sticker-tools button { flex: 1; min-width: 0; min-height: 40px; padding: 6px 4px; font-size: .84rem; }
 
 #caption { min-height: 46px; font-size: 1rem; }
+/* While typing on a phone, hide the top buttons so the strip stays in view. */
+#editorView.typing .actions, #editorView.typing #redoRow { display: none; }
+#editorView.typing .strip-wrap { padding-top: 8px; }
+#editorView.typing .pane { height: auto; padding-bottom: 8px; }
+#editorView.typing .tabs { display: none; }
 
 /* ---------- quick actions ---------- */
 

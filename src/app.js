@@ -501,6 +501,25 @@ function wire() {
   $("stRemove").onclick = stickerAction(() => board.remove());
 
   $("caption").addEventListener("input", requestRender);
+  // Phone keyboards: keep the editor sized to what is still visible.
+  const vv = window.visualViewport;
+  if (vv) {
+    const fit = () => {
+      document.documentElement.style.setProperty("--app-h", vv.height + "px");
+      document.documentElement.style.setProperty("--app-top", vv.offsetTop + "px");
+    };
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    fit();
+  }
+  const cap = $("caption");
+  const typing = matchMedia("(max-width: 760px)");
+  cap.addEventListener("focus", () => { if (typing.matches) $("editorView").classList.add("typing"); });
+  cap.addEventListener("blur", () => {
+    $("editorView").classList.remove("typing");
+    window.scrollTo(0, 0);
+  });
+  cap.addEventListener("keydown", (e) => { if (e.key === "Enter") cap.blur(); });
   $("timerBtn").onclick = cycleTimer;
   $("startBtn").onclick = runSession;
   // Turning the phone or the camera changing size moves the saved box.
