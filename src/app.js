@@ -7,7 +7,7 @@ import { FILTERS } from "./render/filters.js";
 import { StripRenderer, paintFrame, secondLine } from "./render/renderer.js";
 import { StickerBoard, spawnPoint } from "./stickers.js";
 import { Camera, cameraMessage } from "./camera.js";
-import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser } from "./share.js";
+import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser, externalBrowserUrl } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -583,6 +583,19 @@ function introSnow() {
   }
 }
 
+// Messenger, Facebook and Instagram browsers stay upright and drop
+// downloads, so offer to reopen the page in the phone's real browser.
+function offerRealBrowser() {
+  if (!isInAppBrowser(navigator.userAgent)) return;
+  const url = externalBrowserUrl(location.href, navigator.userAgent);
+  if (url) $("openOutLink").href = url;
+  else $("openOutLink").hidden = true;
+  document.querySelector(".cam-tip").textContent =
+    "Group photo? Tap ⋯ and pick Open in browser, then turn your phone sideways.";
+  $("openOutStay").onclick = () => ($("openOut").hidden = true);
+  $("openOut").hidden = false;
+}
+
 // ---------- boot ----------
 
 fillSelect("layoutSel", Object.entries(LAYOUTS));
@@ -597,6 +610,7 @@ video.classList.add("mirrored");
 showView("camera");
 setupTabs();
 document.fonts.ready.then(requestRender);
+offerRealBrowser();
 
 // Exposed for the screenshot harness and for poking around in devtools.
 window.photobooth = { state, board, draw, setLayout, applyPreset, buildFilters, openEditor, exportBlob };

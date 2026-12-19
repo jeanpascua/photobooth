@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser } from "../src/share.js";
+import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser, externalBrowserUrl } from "../src/share.js";
 
 const png = () => new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" });
 
@@ -68,4 +68,18 @@ test("isInAppBrowser spots Messenger, Facebook and Instagram", () => {
   assert.equal(isInAppBrowser(chrome), false);
   assert.equal(isInAppBrowser(safari), false);
   assert.equal(isInAppBrowser(), false);
+});
+
+test("externalBrowserUrl builds an Android intent link or an iPhone Safari link", () => {
+  const href = "https://jeanpascua.github.io/photobooth/?a=1";
+  assert.equal(
+    externalBrowserUrl(href, "Mozilla/5.0 (Linux; Android 14) [FB_IAB/Orca-Android;FBAV/489.0;]"),
+    "intent://jeanpascua.github.io/photobooth/?a=1#Intent;scheme=https;action=android.intent.action.VIEW;end",
+  );
+  assert.equal(
+    externalBrowserUrl(href, "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) [FBAN/MessengerLiteForiOS;]"),
+    "x-safari-https://jeanpascua.github.io/photobooth/?a=1",
+  );
+  assert.equal(externalBrowserUrl(href, "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0"), null);
+  assert.equal(externalBrowserUrl("http://localhost:8000/", "Android"), null);
 });

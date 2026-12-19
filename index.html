@@ -150,10 +150,18 @@
   </section>
 </main>
 
-<div id="savePic" class="save-pic" role="dialog" aria-modal="true" aria-labelledby="savePicTitle" hidden>
-  <p id="savePicTitle" class="save-pic-title">Press and hold the photo, then tap Save image</p>
+<div id="openOut" class="overlay" role="dialog" aria-modal="true" aria-labelledby="openOutTitle" hidden>
+  <p id="openOutTitle" class="overlay-title">Open the photobooth in your browser</p>
+  <p class="overlay-hint">This app's built-in browser can't turn sideways or download photos.</p>
+  <a id="openOutLink" class="btn-link primary" href="#">Open in browser</a>
+  <p class="overlay-hint">Didn't open? Tap ⋯ at the top and pick Open in browser.</p>
+  <button id="openOutStay" type="button" class="ghost">Continue here anyway</button>
+</div>
+
+<div id="savePic" class="overlay" role="dialog" aria-modal="true" aria-labelledby="savePicTitle" hidden>
+  <p id="savePicTitle" class="overlay-title">Press and hold the photo, then tap Save image</p>
   <img id="savePicImg" alt="Your finished photo strip">
-  <p class="save-pic-hint">Or tap ⋯ at the top and pick Open in browser to download it.</p>
+  <p class="overlay-hint">Or tap ⋯ at the top and pick Open in browser to download it.</p>
   <button id="savePicClose" type="button" class="primary">Done</button>
 </div>
 

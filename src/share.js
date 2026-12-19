@@ -14,6 +14,20 @@ export function isInAppBrowser(ua = "") {
   return /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua);
 }
 
+// A link that asks the phone to open `href` in its real browser, or null
+// when there is no known way. Android takes an intent:// link with no
+// package, so the default browser opens it. iPhones take x-safari-https://,
+// which opens Safari; Meta sometimes blocks it, so the page keeps a
+// manual fallback tip.
+export function externalBrowserUrl(href, ua = "") {
+  if (!/^https:\/\//.test(href)) return null;
+  // Drop any #fragment: the intent format uses # for its own fields.
+  const rest = href.slice("https://".length).split("#")[0];
+  if (/Android/i.test(ua)) return `intent://${rest}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+  if (/iPhone|iPad|iPod/i.test(ua)) return `x-safari-https://${rest}`;
+  return null;
+}
+
 export function canShareFiles(nav) {
   try {
     const probe = new File([new Uint8Array(1)], "probe.png", { type: "image/png" });
