@@ -10,10 +10,10 @@ Photos never leave your device. There is no server, no account and no tracking. 
 
 ## Features
 
-- Layouts: strip of 4, strip of 3, or a 2 x 2 grid
-- Timer (3, 5 or 10 s) and mirror toggle
-- Phone on its side: the camera preview fills the screen height, with the controls on the right, so a propped-up phone shows the whole group. Upright phones get a tip to turn sideways, since the camera's tall picture loses its top and bottom to fit 4:3.
-- While shooting, the camera takes over the whole screen, with a big countdown and a "2 of 4" counter. The part of the picture that gets saved is outlined and the rest is dimmed, so on an upright phone you still see everything the camera sees.
+- Full-screen camera, like a phone camera app. The whole camera view shows, the part that gets saved is outlined and the rest is dimmed. Only a timer button (3, 5 or 10 s) and Start float on top, so everyone can get in frame before tapping Start.
+- On a sideways screen the thumbnails and buttons sit in the black bars beside the picture. Upright phones get a tip to turn sideways, since a tall picture loses its top and bottom to fit 4:3.
+- While shooting, only the camera, a big countdown and a "2 of 4" counter show.
+- Every session takes 4 photos. The layout (strip of 4, strip of 3, or 2 x 2 grid) and the mirror setting are picked afterwards in the editor; strip of 3 uses the first 3.
 - 8 preset themes, or mix your own pattern, background, decoration and text colors
 - Photo corners and photo edge color
 - Filters: Cozy, Film, Frosty, Cocoa, B&W, Glow

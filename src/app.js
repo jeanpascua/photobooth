@@ -31,7 +31,14 @@ const state = {
   filter: "none",
   busy: false,
   redoIndex: -1,
+  timer: 3,
+  mirror: true,
 };
+
+// Every session takes this many photos, so the layout can be picked after
+// shooting. A layout with fewer slots uses the first ones.
+const SHOTS = Math.max(...Object.values(LAYOUTS).map((l) => l.shots));
+const TIMERS = [3, 5, 10];
 
 // ---------- rendering ----------
 
@@ -293,13 +300,13 @@ function setShooting(on) {
 
 async function countdownAndShoot() {
   const cd = $("countdown");
-  for (let n = +$("timerSel").value; n > 0; n--) {
+  for (let n = state.timer; n > 0; n--) {
     cd.textContent = n;
     await sleep(1000);
   }
   cd.textContent = "";
   $("flash").classList.add("on");
-  const shot = camera.grab(createCanvas(PW * 2, PH * 2), $("mirror").checked);
+  const shot = camera.grab(createCanvas(PW * 2, PH * 2), state.mirror);
   await sleep(60);
   $("flash").classList.remove("on");
   return shot;
@@ -309,7 +316,7 @@ function updateThumbs() {
   const box = $("thumbs");
   box.replaceChildren();
   const next = state.redoIndex >= 0 ? state.redoIndex : state.photos.findIndex((p) => !p);
-  for (let i = 0; i < state.layout.shots; i++) {
+  for (let i = 0; i < SHOTS; i++) {
     const d = el("div", { className: "t" });
     const p = state.photos[i];
     if (p && i !== state.redoIndex) {
@@ -324,23 +331,59 @@ function updateThumbs() {
     box.append(d);
   }
   const done = state.photos.filter(Boolean).length;
-  $("counter").textContent = `${done} of ${state.layout.shots} taken`;
+  $("counter").textContent = `${done} of ${SHOTS} taken`;
 }
 
+// Changing the layout keeps the photos; stickers are pulled back inside
+// the new strip if it got smaller.
 function setLayout(key) {
   state.layout = makeLayout(key);
-  state.photos = new Array(state.layout.shots).fill(null);
-  board.clear();
-  refreshStickerButtons();
   strip.width = state.layout.W;
   strip.height = state.layout.H;
+  for (const s of board.items) {
+    s.x = Math.min(s.x, state.layout.W);
+    s.y = Math.min(s.y, state.layout.H);
+  }
+  buildRedoButtons();
+  draw();
+}
+
+function resetShoot() {
+  state.photos = new Array(SHOTS).fill(null);
+  board.clear();
+  refreshStickerButtons();
   updateThumbs();
+}
+
+// Mirror is chosen in the editor: flip the photos already taken in place.
+function setMirror(on) {
+  if (on === state.mirror) return;
+  state.mirror = on;
+  state.photos = state.photos.map((p) => {
+    if (!p) return p;
+    const c = createCanvas(p.width, p.height);
+    const g = c.getContext("2d");
+    g.translate(c.width, 0);
+    g.scale(-1, 1);
+    g.drawImage(p, 0, 0);
+    return c;
+  });
+  updateThumbs();
+  draw();
+}
+
+function cycleTimer() {
+  state.timer = TIMERS[(TIMERS.indexOf(state.timer) + 1) % TIMERS.length];
+  $("timerBtn").textContent = `Timer ${state.timer}s`;
+  $("timerBtn").setAttribute("aria-label", `Timer: ${state.timer} seconds, tap to change`);
 }
 
 function showView(name) {
   $("cameraView").hidden = name !== "camera";
   $("editorView").hidden = name !== "editor";
+  document.body.classList.toggle("camera-open", name === "camera");
   window.scrollTo(0, 0);
+  if (name === "camera") fitShotFrame();
 }
 
 function buildRedoButtons() {
@@ -354,7 +397,7 @@ function buildRedoButtons() {
 }
 
 function setCameraControls(enabled) {
-  ["startBtn", "layoutSel"].forEach((id) => ($(id).disabled = !enabled));
+  ["startBtn", "timerBtn"].forEach((id) => ($(id).disabled = !enabled));
 }
 
 async function runSession() {
@@ -553,12 +596,14 @@ function wire() {
   });
   $("line2Text").addEventListener("input", requestRender);
   $("layoutSel").addEventListener("change", (e) => setLayout(e.target.value));
-  $("mirror").addEventListener("change", (e) => video.classList.toggle("mirrored", e.target.checked));
+  $("mirror").addEventListener("change", (e) => setMirror(e.target.checked));
+  $("timerBtn").onclick = cycleTimer;
   $("startBtn").onclick = runSession;
   // Turning the phone or the camera changing size moves the saved box.
-  const refit = () => document.body.classList.contains("shooting") && fitShotFrame();
+  const refit = () => !$("cameraView").hidden && fitShotFrame();
   window.addEventListener("resize", refit);
   video.addEventListener("resize", refit);
+  video.addEventListener("loadedmetadata", refit);
 
   $("saveBtn").onclick = download;
   $("shareBtn").onclick = share;
@@ -566,7 +611,7 @@ function wire() {
   $("restartBtn").onclick = () => {
     if (!confirm("Start over? This clears your photos and stickers.")) return;
     state.redoIndex = -1;
-    setLayout($("layoutSel").value);
+    resetShoot();
     showView("camera");
     startCamera();
   };
@@ -638,7 +683,9 @@ wire();
 introSnow();
 applyPreset("tree");
 buildFilters();
-setLayout("strip4");
+strip.width = state.layout.W;
+strip.height = state.layout.H;
+resetShoot();
 video.classList.add("mirrored");
 showView("camera");
 setupTabs();
