@@ -15,11 +15,11 @@ Photos never leave your device. There is no server, no account and no tracking. 
 - While shooting, only the camera, a big countdown and a "2 of 4" counter show.
 - Every session takes 4 photos and makes a classic photobooth strip of 4. Photos are mirrored, the way you see yourself on screen.
 - The editor fits the screen with no scrolling: the strip stays in view and four tabs (Theme, Filter, Stickers, Text) show one set of big controls at a time. Sideways and on a laptop the tools sit next to the strip.
-- 8 preset themes, or tap More options to mix your own pattern, background, decoration and text colors
+- 8 preset themes, one tap each
 - Photo corners and photo edge color
 - Filters: Cozy, Film, Frosty, Cocoa, B&W, Glow
-- 24 holiday stickers or any emoji you type. Drag, resize, rotate, bring to front, remove
-- Caption in 4 fonts, with a second line (date, your own text, or nothing)
+- 24 holiday stickers. Tap to add, drag to move, then make it smaller, bigger or remove it
+- A caption, with today's date under it
 - Redo a single shot without retaking the rest
 - Download as PNG, or Share on phones that support it (falls back to download)
 - Opened from Messenger, Facebook or Instagram, it moves itself to your phone's real browser (see Browser notes)

@@ -496,7 +496,7 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 /* Every tab is the same height so the strip never jumps when switching. */
 .pane {
   display: flex; flex-direction: column; justify-content: center; gap: 10px;
-  height: 168px;
+  height: 120px;
   overflow-y: auto; overscroll-behavior: contain;
 }
 .pane[hidden] { display: none; }
@@ -523,18 +523,6 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 .preset canvas { width: 54px; height: 80px; border-radius: 6px; box-shadow: var(--sh-xs), 0 0 0 1px rgba(28, 25, 23, .06); }
 .preset.active { border-color: var(--red); background: #fff5f6; color: var(--ink); }
 
-.more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.more-grid label, .text-opts label { min-width: 0; }
-.more-grid select, .more-grid input { width: 100%; }
-.more-grid[hidden] { display: none; }
-.more-grid select { min-width: 0; padding-left: 10px; padding-right: 26px; background-position: right 8px center; }
-.link-btn {
-  align-self: center; flex: none;
-  min-height: 36px; padding: 4px 14px;
-  border: 0; background: none;
-  color: var(--green); font-weight: 600; font-size: .9rem;
-}
-.link-btn:hover:not(:disabled) { background: var(--surface-2); }
 
 .chips button {
   min-height: 48px; padding: 8px 20px; font-size: .95rem;
@@ -551,11 +539,7 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 .stickers button:hover:not(:disabled) { background: var(--surface-hover); }
 .sticker-tools { display: flex; gap: 6px; }
 .sticker-tools button { flex: 1; min-width: 0; min-height: 40px; padding: 6px 4px; font-size: .84rem; }
-.emoji-add { display: flex; gap: 8px; }
-.emoji-add button { flex: none; }
 
-.text-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.text-opts select { min-width: 0; }
 #caption { min-height: 46px; font-size: 1rem; }
 
 /* ---------- quick actions ---------- */

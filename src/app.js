@@ -1,8 +1,7 @@
 // UI controller: connects the DOM to the modules. All drawing, sticker,
 // camera and share logic lives in the imported modules.
 import { makeLayout, PW, PH } from "./core/layout.js";
-import { PATTERNS } from "./render/patterns.js";
-import { PRESETS, FONTS, STICKERS, themeFromPreset } from "./render/themes.js";
+import { PRESETS, STICKERS, themeFromPreset } from "./render/themes.js";
 import { FILTERS } from "./render/filters.js";
 import { StripRenderer, paintFrame, secondLine } from "./render/renderer.js";
 import { StickerBoard, spawnPoint } from "./stickers.js";
@@ -52,8 +51,8 @@ function currentDoc() {
     filter: state.filter,
     photos: state.photos,
     caption: $("caption").value.trim(),
-    font: $("fontSel").value,
-    line2: secondLine($("line2Sel").value, $("line2Text").value),
+    font: "serif",
+    line2: secondLine("date"),
     stickers: board.items,
   };
 }
@@ -86,13 +85,6 @@ function toast(msg) {
 
 // ---------- theme ----------
 
-function syncThemeInputs() {
-  $("patternSel").value = state.theme.pattern;
-  $("bgColor").value = state.theme.bg;
-  $("accentColor").value = state.theme.accent;
-  $("textColor").value = state.theme.text;
-}
-
 function buildPresets() {
   const box = $("presets");
   box.replaceChildren();
@@ -115,22 +107,7 @@ function buildPresets() {
 function applyPreset(key) {
   state.preset = key;
   state.theme = themeFromPreset(key);
-  syncThemeInputs();
   buildPresets();
-  requestRender();
-}
-
-function onThemeEdit() {
-  state.theme = {
-    pattern: $("patternSel").value,
-    bg: $("bgColor").value,
-    accent: $("accentColor").value,
-    text: $("textColor").value,
-  };
-  if (state.preset) {
-    state.preset = null;
-    buildPresets();
-  }
   requestRender();
 }
 
@@ -154,15 +131,11 @@ function buildFilters() {
   });
 }
 
-function fillSelect(id, entries) {
-  $(id).append(...entries.map(([value, item]) => el("option", { value, textContent: item.name })));
-}
-
 // ---------- stickers ----------
 
 function refreshStickerButtons() {
   const none = !board.current;
-  ["stSmaller", "stBigger", "stRotate", "stFront", "stRemove"].forEach((id) => ($(id).disabled = none));
+  ["stSmaller", "stBigger", "stRemove"].forEach((id) => ($(id).disabled = none));
 }
 
 function selectSticker(i) {
@@ -200,14 +173,6 @@ function setupTabs() {
     if (i >= 0) openTab(i);
   };
   openTab(0);
-}
-
-function toggleThemeMore() {
-  const more = $("themeMore");
-  more.hidden = !more.hidden;
-  $("presets").hidden = !more.hidden;
-  $("moreBtn").textContent = more.hidden ? "More options" : "Back to themes";
-  $("moreBtn").setAttribute("aria-expanded", String(!more.hidden));
 }
 
 function addSticker(emoji) {
@@ -523,41 +488,19 @@ async function share() {
 // ---------- wiring ----------
 
 function wire() {
-  ["patternSel", "bgColor", "accentColor", "textColor"].forEach((id) => $(id).addEventListener("input", onThemeEdit));
-  $("cornerSel").onchange = (e) => { state.corner = +e.target.value; requestRender(); };
-  $("edgeSel").onchange = (e) => { state.edge = e.target.value; requestRender(); };
 
   $("stickers").append(...STICKERS.map((emoji) => {
     const b = el("button", { type: "button", textContent: emoji, title: "Add sticker" });
     b.onclick = () => addSticker(emoji);
     return b;
   }));
-  $("addEmoji").onclick = () => {
-    const v = $("customEmoji").value.trim();
-    if (!v) return;
-    addSticker(v);
-    $("customEmoji").value = "";
-  };
-  $("customEmoji").addEventListener("keydown", (e) => { if (e.key === "Enter") $("addEmoji").click(); });
   $("savePicClose").onclick = hideSavePic;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("savePic").hidden) hideSavePic(); });
   $("stSmaller").onclick = stickerAction(() => board.scale(0.85));
   $("stBigger").onclick = stickerAction(() => board.scale(1.18));
-  $("stRotate").onclick = stickerAction(() => board.rotate(Math.PI / 12));
-  $("stFront").onclick = stickerAction(() => board.toFront());
   $("stRemove").onclick = stickerAction(() => board.remove());
 
   $("caption").addEventListener("input", requestRender);
-  $("fontSel").addEventListener("change", () => {
-    document.fonts.load(FONTS[$("fontSel").value].main).then(requestRender);
-    requestRender();
-  });
-  $("line2Sel").addEventListener("change", () => {
-    $("line2Text").hidden = $("line2Sel").value !== "custom";
-    requestRender();
-  });
-  $("line2Text").addEventListener("input", requestRender);
-  $("moreBtn").onclick = toggleThemeMore;
   $("timerBtn").onclick = cycleTimer;
   $("startBtn").onclick = runSession;
   // Turning the phone or the camera changing size moves the saved box.
@@ -637,8 +580,6 @@ function offerRealBrowser() {
 
 // ---------- boot ----------
 
-fillSelect("patternSel", Object.entries(PATTERNS));
-fillSelect("fontSel", Object.entries(FONTS));
 wire();
 introSnow();
 applyPreset("tree");

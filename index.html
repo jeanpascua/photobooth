@@ -73,28 +73,6 @@
 
         <div class="pane" data-tab="theme" data-label="Theme" role="tabpanel">
           <div id="presets" class="presets scroller"></div>
-          <div id="themeMore" class="more-grid" hidden>
-            <label>Pattern <select id="patternSel"></select></label>
-            <label>Background <input id="bgColor" type="color"></label>
-            <label>Decoration <input id="accentColor" type="color"></label>
-            <label>Text <input id="textColor" type="color"></label>
-            <label>Corners
-              <select id="cornerSel">
-                <option value="0">Square</option>
-                <option value="14" selected>Soft</option>
-                <option value="40">Round</option>
-              </select>
-            </label>
-            <label>Photo edge
-              <select id="edgeSel">
-                <option value="none">None</option>
-                <option value="white" selected>White</option>
-                <option value="dark">Dark</option>
-                <option value="accent">Decoration color</option>
-              </select>
-            </label>
-          </div>
-          <button id="moreBtn" class="link-btn" type="button" aria-expanded="false" aria-controls="themeMore">More options</button>
         </div>
 
         <div class="pane" data-tab="filter" data-label="Filter" role="tabpanel">
@@ -106,29 +84,12 @@
           <div class="sticker-tools">
             <button id="stSmaller" type="button" disabled>Smaller</button>
             <button id="stBigger" type="button" disabled>Bigger</button>
-            <button id="stRotate" type="button" disabled>Rotate</button>
-            <button id="stFront" type="button" disabled>Front</button>
             <button id="stRemove" type="button" disabled>Remove</button>
-          </div>
-          <div class="emoji-add">
-            <input id="customEmoji" type="text" maxlength="8" placeholder="Any emoji" aria-label="Any emoji">
-            <button id="addEmoji" type="button">Add</button>
           </div>
         </div>
 
         <div class="pane" data-tab="text" data-label="Text" role="tabpanel">
-          <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026" aria-label="Caption">
-          <div class="text-opts">
-            <label>Font <select id="fontSel"></select></label>
-            <label>Second line
-              <select id="line2Sel">
-                <option value="date">Today's date</option>
-                <option value="custom">Custom text</option>
-                <option value="none">Nothing</option>
-              </select>
-            </label>
-          </div>
-          <input id="line2Text" type="text" maxlength="40" placeholder="Second line text" aria-label="Second line text" hidden>
+          <input id="caption" type="text" maxlength="32" placeholder="Type a caption" aria-label="Caption">
         </div>
 
       </div>
