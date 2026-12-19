@@ -7,7 +7,7 @@ import { FILTERS } from "./render/filters.js";
 import { StripRenderer, paintFrame, secondLine } from "./render/renderer.js";
 import { StickerBoard, spawnPoint } from "./stickers.js";
 import { Camera, cameraMessage } from "./camera.js";
-import { fileName, canShareFiles, shareBlob, downloadBlob } from "./share.js";
+import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -441,9 +441,35 @@ function exportBlob() {
   );
 }
 
+// Returns true when the file went to downloads, false when the
+// press-and-hold picture was shown instead.
 function saveBlob(blob) {
+  if (isInAppBrowser(navigator.userAgent)) {
+    showSavePic(blob);
+    return false;
+  }
   downloadBlob(blob, fileName());
   toast("Saved to your downloads");
+  return true;
+}
+
+// In-app browsers drop downloads, but they still let people press and hold
+// an image to save it. A data URL is used because some of these browsers
+// won't save an image that points at a blob: URL.
+function showSavePic(blob) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    $("savePicImg").src = reader.result;
+    $("savePic").hidden = false;
+    $("savePicClose").focus();
+  };
+  reader.onerror = () => toast("Couldn't make the image. Try a smaller layout or reload.");
+  reader.readAsDataURL(blob);
+}
+
+function hideSavePic() {
+  $("savePic").hidden = true;
+  $("savePicImg").removeAttribute("src");
 }
 
 async function download() {
@@ -464,8 +490,7 @@ async function share() {
   }
   const result = await shareBlob(blob, fileName(), navigator);
   if (result === "unsupported" || result === "failed") {
-    saveBlob(blob);
-    toast("Sharing didn't work here, so it was downloaded instead");
+    if (saveBlob(blob)) toast("Sharing didn't work here, so it was downloaded instead");
   }
 }
 
@@ -488,6 +513,8 @@ function wire() {
     $("customEmoji").value = "";
   };
   $("customEmoji").addEventListener("keydown", (e) => { if (e.key === "Enter") $("addEmoji").click(); });
+  $("savePicClose").onclick = hideSavePic;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("savePic").hidden) hideSavePic(); });
   $("stSmaller").onclick = stickerAction(() => board.scale(0.85));
   $("stBigger").onclick = stickerAction(() => board.scale(1.18));
   $("stRotate").onclick = stickerAction(() => board.rotate(Math.PI / 12));

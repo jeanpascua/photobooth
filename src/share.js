@@ -7,6 +7,13 @@ export function fileName(date = new Date()) {
   return `photobooth-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}.png`;
 }
 
+// Messenger, Facebook and Instagram open links in their own small browser.
+// It ignores <a download>, so the app shows the picture to press and hold
+// instead. They mark themselves in the user agent.
+export function isInAppBrowser(ua = "") {
+  return /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua);
+}
+
 export function canShareFiles(nav) {
   try {
     const probe = new File([new Uint8Array(1)], "probe.png", { type: "image/png" });

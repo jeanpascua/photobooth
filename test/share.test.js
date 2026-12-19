@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileName, canShareFiles, shareBlob, downloadBlob } from "../src/share.js";
+import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser } from "../src/share.js";
 
 const png = () => new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" });
 
@@ -54,4 +54,18 @@ test("downloadBlob clicks a link with the file name", (t) => {
   assert.deepEqual(revoked, [], "URL must survive a slow tap on the save prompt");
   t.mock.timers.tick(30000);
   assert.deepEqual(revoked, ["blob:1"]);
+});
+
+test("isInAppBrowser spots Messenger, Facebook and Instagram", () => {
+  const messengerAndroid = "Mozilla/5.0 (Linux; Android 14; SM-S931W) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/489.0.0.45.109;]";
+  const messengerIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerLiteForiOS;FBAV/489.0;]";
+  const instagram = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 360.0.0.30.109";
+  const chrome = "Mozilla/5.0 (Linux; Android 14; SM-S931W) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+  const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+  assert.equal(isInAppBrowser(messengerAndroid), true);
+  assert.equal(isInAppBrowser(messengerIos), true);
+  assert.equal(isInAppBrowser(instagram), true);
+  assert.equal(isInAppBrowser(chrome), false);
+  assert.equal(isInAppBrowser(safari), false);
+  assert.equal(isInAppBrowser(), false);
 });
