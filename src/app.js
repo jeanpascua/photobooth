@@ -518,6 +518,15 @@ function wire() {
   cap.addEventListener("blur", () => {
     $("editorView").classList.remove("typing");
     window.scrollTo(0, 0);
+    // Firefox on Android can leave the spot where the keyboard was blank.
+    // Nudging the editor once the keyboard has gone makes it paint again.
+    for (const ms of [150, 450]) {
+      setTimeout(() => {
+        const ed = $("editorView");
+        ed.style.transform = "translateZ(0)";
+        requestAnimationFrame(() => { ed.style.transform = ""; });
+      }, ms);
+    }
   });
   cap.addEventListener("keydown", (e) => { if (e.key === "Enter") cap.blur(); });
   $("timerBtn").onclick = cycleTimer;
