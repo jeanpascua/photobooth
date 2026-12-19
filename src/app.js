@@ -584,7 +584,7 @@ function introSnow() {
 }
 
 // Messenger, Facebook and Instagram browsers stay upright and drop
-// downloads, so offer to reopen the page in the phone's real browser.
+// downloads, so reopen the page in the phone's real browser.
 function offerRealBrowser() {
   if (!isInAppBrowser(navigator.userAgent)) return;
   const url = externalBrowserUrl(location.href, navigator.userAgent);
@@ -593,7 +593,15 @@ function offerRealBrowser() {
   document.querySelector(".cam-tip").textContent =
     "Group photo? Tap ⋯ and pick Open in browser, then turn your phone sideways.";
   $("openOutStay").onclick = () => ($("openOut").hidden = true);
-  $("openOut").hidden = false;
+  if (!url) {
+    $("openOut").hidden = false;
+    return;
+  }
+  // Try to jump to the real browser straight away. Some versions of these
+  // apps block a jump nobody tapped for, so the screen with the button
+  // shows a moment later as the fallback.
+  location.href = url;
+  setTimeout(() => ($("openOut").hidden = false), 1500);
 }
 
 // ---------- boot ----------
