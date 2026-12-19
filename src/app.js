@@ -513,6 +513,9 @@ function wire() {
     fit();
   }
   const cap = $("caption");
+  // Every strip starts with a holiday caption; people can change or clear it.
+  cap.value = `Merry Christmas ${new Date().getFullYear()}`;
+  cap.addEventListener("focus", () => cap.select());
   const typing = matchMedia("(max-width: 760px)");
   cap.addEventListener("focus", () => { if (typing.matches) $("editorView").classList.add("typing"); });
   cap.addEventListener("blur", () => {

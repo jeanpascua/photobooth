@@ -19,7 +19,7 @@ Photos never leave your device. There is no server, no account and no tracking. 
 - Photo corners and photo edge color
 - Filters: Cozy, Film, Frosty, Cocoa, B&W, Glow
 - 24 holiday stickers. Tap to add, drag to move, then make it smaller, bigger or remove it
-- A caption, with today's date under it
+- A caption that starts as "Merry Christmas" with the year (change it or clear it), with today's date under it
 - Redo a single shot without retaking the rest
 - Download as PNG, or Share on phones that support it (falls back to download)
 - Opened from Messenger, Facebook or Instagram, it moves itself to your phone's real browser (see Browser notes)
