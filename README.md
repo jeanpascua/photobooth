@@ -10,16 +10,16 @@ Photos never leave your device. There is no server, no account and no tracking. 
 
 ## Features
 
-- Full-screen camera, like a phone camera app. The whole camera view shows, the part that gets saved is outlined and the rest is dimmed. Only a timer button (3, 5 or 10 s) and Start float on top, so everyone can get in frame before tapping Start.
-- On a sideways screen the thumbnails and buttons sit in the black bars beside the picture. Upright phones get a tip to turn sideways, since a tall picture loses its top and bottom to fit 4:3.
+- Full-screen camera, like a phone camera app. It asks for a wide 16:9 view, so upright or sideways you see the room around the shot: the part that gets saved is outlined and the rest is dimmed. Only a timer button (3, 5 or 10 s) and Start float on top, so everyone can get in frame before tapping Start.
+- On a sideways screen the thumbnails and buttons sit beside the saved box, so nothing covers the photo. Upright phones get a tip to turn sideways, since a tall picture loses its top and bottom to fit 4:3.
 - While shooting, only the camera, a big countdown and a "2 of 4" counter show.
 - Every session takes 4 photos and makes a classic photobooth strip of 4. Photos are mirrored, the way you see yourself on screen.
 - The editor fits the screen with no scrolling: the strip stays in view and four tabs (Theme, Filter, Stickers, Text) show one set of big controls at a time. Sideways and on a laptop the tools sit next to the strip.
 - 8 preset themes, one tap each
-- Photo corners and photo edge color
 - Filters: Cozy, Film, Frosty, Cocoa, B&W, Glow
 - 24 holiday stickers. Tap to add, drag to move, then make it smaller, bigger or remove it
-- A caption that starts as "Merry Christmas" with the year (change it or clear it), with today's date under it
+- A caption that starts as "Merry Christmas" with the year, with today's date under it. The Text tab has a letter counter (up to 32) and a clear button, and tapping the box selects the text so it is quick to replace
+- Typing on a phone: the editor shrinks to the space above the keyboard and hides the top buttons, so the strip and the caption box both stay in view. Done or Enter closes the keyboard
 - Redo a single shot without retaking the rest
 - Download as PNG, or Share on phones that support it (falls back to download)
 - Opened from Messenger, Facebook or Instagram, it moves itself to your phone's real browser (see Browser notes)
@@ -93,7 +93,7 @@ hearts: {
 },
 ```
 
-It shows up in the Pattern menu by itself, and the renderer tests pick it up too.
+Point a preset in `src/render/themes.js` at it to use it. The renderer tests pick it up by themselves.
 
 ### Add a filter
 
@@ -111,6 +111,7 @@ Add an entry to `PRESETS` in `src/render/themes.js` with a name, a pattern key, 
 - On iPhone, Share then "Save Image" puts the strip in your Photos.
 - If the camera is blocked, the page tells you how to allow it.
 - Turning sideways needs auto-rotate on in the phone's settings.
+- Firefox on Android could leave the spot under a closed keyboard blank. The editor gets redrawn once the keyboard goes away.
 - Messenger, Facebook and Instagram open links in their own built-in browser. It ignores downloads and stays upright, so turning the phone does nothing and photos come out sideways.
 - In those apps the page jumps to your phone's browser on load (an `intent://` link on Android, `x-safari-https://` on iPhone). If the app blocks the jump, a screen shows up after 1.5 s with an "Open in browser" button, a tip to tap ⋯ and pick Open in browser, and "Continue here anyway".
 - If you stay in the built-in browser, Download shows the strip full size. Press and hold it to save.
