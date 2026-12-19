@@ -1,6 +1,6 @@
 // UI controller: connects the DOM to the modules. All drawing, sticker,
 // camera and share logic lives in the imported modules.
-import { makeLayout, LAYOUTS, PW, PH } from "./core/layout.js";
+import { makeLayout, PW, PH } from "./core/layout.js";
 import { PATTERNS } from "./render/patterns.js";
 import { PRESETS, FONTS, STICKERS, themeFromPreset } from "./render/themes.js";
 import { FILTERS } from "./render/filters.js";
@@ -37,7 +37,8 @@ const state = {
 
 // Every session takes this many photos, so the layout can be picked after
 // shooting. A layout with fewer slots uses the first ones.
-const SHOTS = Math.max(...Object.values(LAYOUTS).map((l) => l.shots));
+// Fixed photobooth strip: always 4 photos stacked.
+const SHOTS = 4;
 const TIMERS = [3, 5, 10];
 
 // ---------- rendering ----------
@@ -209,13 +210,6 @@ function toggleThemeMore() {
   $("moreBtn").setAttribute("aria-expanded", String(!more.hidden));
 }
 
-function buildLayouts() {
-  buildChips("layouts", Object.entries(LAYOUTS), (k) => k === state.layout.key, (k) => {
-    setLayout(k);
-    buildLayouts();
-  });
-}
-
 function addSticker(emoji) {
   const { x, y } = spawnPoint(state.layout);
   board.add(emoji, x, y);
@@ -333,42 +327,11 @@ function updateThumbs() {
   $("counter").textContent = `${done} of ${SHOTS} taken`;
 }
 
-// Changing the layout keeps the photos; stickers are pulled back inside
-// the new strip if it got smaller.
-function setLayout(key) {
-  state.layout = makeLayout(key);
-  strip.width = state.layout.W;
-  strip.height = state.layout.H;
-  for (const s of board.items) {
-    s.x = Math.min(s.x, state.layout.W);
-    s.y = Math.min(s.y, state.layout.H);
-  }
-  buildRedoButtons();
-  draw();
-}
-
 function resetShoot() {
   state.photos = new Array(SHOTS).fill(null);
   board.clear();
   refreshStickerButtons();
   updateThumbs();
-}
-
-// Mirror is chosen in the editor: flip the photos already taken in place.
-function setMirror(on) {
-  if (on === state.mirror) return;
-  state.mirror = on;
-  state.photos = state.photos.map((p) => {
-    if (!p) return p;
-    const c = createCanvas(p.width, p.height);
-    const g = c.getContext("2d");
-    g.translate(c.width, 0);
-    g.scale(-1, 1);
-    g.drawImage(p, 0, 0);
-    return c;
-  });
-  updateThumbs();
-  draw();
 }
 
 function cycleTimer() {
@@ -595,7 +558,6 @@ function wire() {
   });
   $("line2Text").addEventListener("input", requestRender);
   $("moreBtn").onclick = toggleThemeMore;
-  $("mirror").addEventListener("change", (e) => setMirror(e.target.checked));
   $("timerBtn").onclick = cycleTimer;
   $("startBtn").onclick = runSession;
   // Turning the phone or the camera changing size moves the saved box.
@@ -675,7 +637,6 @@ function offerRealBrowser() {
 
 // ---------- boot ----------
 
-buildLayouts();
 fillSelect("patternSel", Object.entries(PATTERNS));
 fillSelect("fontSel", Object.entries(FONTS));
 wire();
@@ -692,4 +653,4 @@ document.fonts.ready.then(requestRender);
 offerRealBrowser();
 
 // Exposed for the screenshot harness and for poking around in devtools.
-window.photobooth = { state, board, draw, setLayout, applyPreset, buildFilters, openEditor, exportBlob };
+window.photobooth = { state, board, draw, applyPreset, buildFilters, openEditor, exportBlob };
