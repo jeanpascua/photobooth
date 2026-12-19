@@ -405,10 +405,31 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 
 /* ---------- editor ---------- */
 
-.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 32px; align-items: start; }
-@media (max-width: 760px) { .editor { grid-template-columns: 1fr; } }
-
-.strip-wrap { position: sticky; top: 12px; }
+/* The editor fills the screen like an app. The strip takes whatever room is
+   left and one tab of tools shows at a time, so the page never scrolls. */
+#editorView:not([hidden]) {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.editor {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 1080px; margin: 0 auto;
+}
+.strip-wrap {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 12px 12px 8px;
+}
+/* Container query units let the canvas fit both the height and the width left. */
+.strip-area {
+  flex: 1; min-height: 0;
+  container-type: size;
+  display: grid; place-items: center;
+}
+.strip-wrap #redoRow { margin-top: 8px; flex: none; }
 .strip-box {
   position: relative;
   margin: 0 auto;
@@ -421,7 +442,9 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 #strip {
   display: block;
   max-width: 100%;
-  max-height: 80vh;
+  max-height: calc(100dvh - 340px);
+  max-width: 100cqw;
+  max-height: 100cqh;
   touch-action: none;
 }
 
@@ -445,143 +468,135 @@ button.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: 
 .wrapper.reveal { transform: translateY(101%); transition: transform 1.1s cubic-bezier(.6, 0, .3, 1); }
 
 .panel {
+  flex: none;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  padding: 4px 20px 18px;
-  box-shadow: var(--sh-sm);
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: 0 14px 12px;
+  box-shadow: var(--sh-sheet);
 }
-details { border-bottom: 1px solid var(--line); padding: 14px 0 16px; }
-details:last-child { border-bottom: 0; }
-summary {
-  display: flex; align-items: center; justify-content: space-between;
-  list-style: none;
-  cursor: pointer;
-  font-size: .78rem; text-transform: uppercase; letter-spacing: .1em;
-  font-weight: 700; color: var(--ink-muted);
+/* segmented control */
+.tabs {
+  display: flex; gap: 2px;
+  margin: 10px 0;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
 }
-summary::-webkit-details-marker { display: none; }
-summary::after {
-  content: ""; width: 12px; height: 8px;
-  background: var(--chevron) no-repeat center;
-  transition: transform .2s var(--ease);
+.tabs button {
+  flex: 1; min-width: 0; min-height: 42px;
+  padding: 6px 4px; font-size: .9rem; font-weight: 500;
+  white-space: nowrap;
+  border: 0; border-radius: 11px;
+  background: transparent; color: var(--ink-muted);
 }
-details:not([open]) summary::after { transform: rotate(-90deg); }
-details[open] summary { margin-bottom: 12px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-#line2Text { margin-top: 10px; }
+.tabs button:hover:not(:disabled) { background: transparent; color: var(--ink); }
+.tabs button.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--sh-xs); }
 
-.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Every tab is the same height so the strip never jumps when switching. */
+.pane {
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  height: 168px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.pane[hidden] { display: none; }
+
+/* one row that slides sideways instead of wrapping */
+.scroller {
+  display: flex; flex-wrap: nowrap; gap: 8px;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: 0 -14px; padding: 2px 14px;
+}
+.scroller::-webkit-scrollbar { display: none; }
+.scroller > * { flex: none; }
+
+.presets { gap: 6px; }
 .preset {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
   min-height: 0;
-  padding: 7px 6px 6px; border-radius: var(--r-md); font-size: .72rem; font-weight: 500;
-  border: 1.5px solid transparent; background: none;
+  padding: 8px 8px 6px; border-radius: var(--r-md); font-size: .8rem; font-weight: 500;
+  border: 2px solid transparent; background: none;
   color: var(--ink-muted);
 }
 .preset:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; }
-.preset canvas { width: 38px; height: 56px; border-radius: 6px; box-shadow: var(--sh-xs), 0 0 0 1px rgba(28, 25, 23, .06); }
+.preset canvas { width: 54px; height: 80px; border-radius: 6px; box-shadow: var(--sh-xs), 0 0 0 1px rgba(28, 25, 23, .06); }
 .preset.active { border-color: var(--red); background: #fff5f6; color: var(--ink); }
 
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips button { min-height: 34px; padding: 6px 14px; font-size: .85rem; background: var(--surface-2); border-color: transparent; }
-.chips button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.more-grid label, .text-opts label { min-width: 0; }
+.more-grid select, .more-grid input { width: 100%; }
+.more-grid[hidden] { display: none; }
+.more-grid select { min-width: 0; padding-left: 10px; padding-right: 26px; background-position: right 8px center; }
+.link-btn {
+  align-self: center; flex: none;
+  min-height: 36px; padding: 4px 14px;
+  border: 0; background: none;
+  color: var(--green); font-weight: 600; font-size: .9rem;
+}
+.link-btn:hover:not(:disabled) { background: var(--surface-2); }
 
-.stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.chips button {
+  min-height: 48px; padding: 8px 20px; font-size: .95rem;
+  background: var(--surface-2); border-color: transparent;
+}
+.chips button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chips.big button { min-height: 56px; padding: 8px 22px; font-weight: 600; }
+
 .stickers button {
-  min-height: 44px; padding: 0;
-  font-size: 1.45rem; line-height: 1;
+  width: 52px; min-height: 52px; padding: 0;
+  font-size: 1.7rem; line-height: 1;
   border-radius: var(--r-md);
   background: var(--surface-2); border-color: transparent;
 }
 .stickers button:hover:not(:disabled) { background: var(--surface-hover); }
+.sticker-tools { display: flex; gap: 6px; }
+.sticker-tools button { flex: 1; min-width: 0; min-height: 40px; padding: 6px 4px; font-size: .84rem; }
+.emoji-add { display: flex; gap: 8px; }
+.emoji-add button { flex: none; }
+
+.text-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.text-opts select { min-width: 0; }
+#caption { min-height: 46px; font-size: 1rem; }
+.pane label.check { align-self: flex-start; min-height: 44px; }
 
 /* ---------- quick actions ---------- */
 
 .actions {
-  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-  margin-bottom: 18px;
+  flex: none;
+  display: flex; gap: 8px; justify-content: center;
+  width: 100%; max-width: 1080px; margin: 0 auto;
+  padding: 10px 12px;
 }
 .actions button { min-width: 120px; }
 #saveBtn { min-width: 152px; }
-.tabs { display: none; }
 
-/* Short landscape screens (phone on its side): shrink the strip so it fits without scrolling. */
+/* Wide or sideways screens: strip on the left, tools on the right. */
+@media (min-width: 761px) {
+  .editor { flex-direction: row; gap: 20px; padding: 0 20px 16px; }
+  .strip-wrap { padding: 4px 0 0; }
+  .panel {
+    width: 380px; align-self: center;
+    max-height: 100%; overflow-y: auto;
+    border: 1px solid var(--line); border-radius: var(--r-xl);
+    box-shadow: var(--sh-sm);
+  }
+  #strip { max-height: calc(100dvh - 120px); max-height: 100cqh; }
+}
 @media (min-width: 761px) and (max-height: 520px) {
-  #strip { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+  .actions { padding: 6px 12px; }
+  .actions button { min-height: 38px; }
+  .editor { padding-bottom: 8px; }
+  .panel { padding-bottom: 8px; }
+  .tabs { margin: 8px 0; }
+  .tabs button { min-height: 36px; }
+  .pane { height: auto; max-height: calc(100dvh - 140px); }
 }
 
 @media (max-width: 760px) {
-  main { padding: 10px 16px 32px; }
-  .actions {
-    position: sticky; top: 0; z-index: 5;
-    margin: 0 -16px 14px; padding: 10px 12px;
-    background: rgba(246, 244, 240, .96);
-    border-bottom: 1px solid var(--line);
-  }
+  .actions { border-bottom: 1px solid var(--line); background: var(--surface); }
   .actions button { flex: 1; min-width: 0; }
   #saveBtn { flex: 1.5; min-width: 0; }
-  .strip-wrap { position: static; }
-  #strip { max-height: 70vh; }
-
-  /* App-style editor: strip in the middle, tabs and a short sheet below. */
-  #editorView:not([hidden]) {
-    position: fixed; inset: 0; z-index: 10;
-    display: flex; flex-direction: column;
-    background: var(--bg);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  #editorView .actions { position: static; margin: 0; }
-  .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .strip-wrap {
-    flex: 1; min-height: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 10px 12px 6px;
-  }
-  .strip-wrap .hint { display: none; }
-  .strip-wrap #redoRow { margin-top: 8px; }
-  /* 200px covers the action bar, redo row, sheet handle and tab bar */
-  #strip { max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px); }
-  .sheet-open #strip { max-height: calc(58vh - 200px); max-height: calc(58dvh - 200px); }
-
-  .panel {
-    flex: none;
-    border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0;
-    padding: 0 12px;
-    box-shadow: var(--sh-sheet);
-  }
-  /* grab handle so it reads as a bottom sheet */
-  .panel::before {
-    content: ""; display: block;
-    width: 36px; height: 4px;
-    margin: 8px auto 0;
-    border-radius: var(--r-pill);
-    background: var(--line-strong);
-  }
-  .panel summary { display: none; }
-  .panel details { border: 0; padding: 0; }
-  .panel details[open] {
-    max-height: 42vh; max-height: 42dvh;
-    overflow-y: auto; overscroll-behavior: contain;
-    padding: 4px 4px 16px;
-  }
-  /* segmented control */
-  .tabs {
-    display: flex; gap: 2px;
-    margin: 8px 0;
-    padding: 3px;
-    border-radius: var(--r-md);
-    background: var(--surface-2);
-  }
-  .tabs button {
-    flex: 1; min-width: 0; min-height: 36px;
-    padding: 6px 4px; font-size: .82rem; font-weight: 500;
-    white-space: nowrap;
-    border: 0; border-radius: 11px;
-    background: transparent; color: var(--ink-muted);
-  }
-  .tabs button:hover:not(:disabled) { background: transparent; }
-  .tabs button.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--sh-xs); }
 }
 
 .toast {

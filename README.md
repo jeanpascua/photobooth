@@ -14,7 +14,8 @@ Photos never leave your device. There is no server, no account and no tracking. 
 - On a sideways screen the thumbnails and buttons sit in the black bars beside the picture. Upright phones get a tip to turn sideways, since a tall picture loses its top and bottom to fit 4:3.
 - While shooting, only the camera, a big countdown and a "2 of 4" counter show.
 - Every session takes 4 photos. The layout (strip of 4, strip of 3, or 2 x 2 grid) and the mirror setting are picked afterwards in the editor; strip of 3 uses the first 3.
-- 8 preset themes, or mix your own pattern, background, decoration and text colors
+- The editor fits the screen with no scrolling: the strip stays in view and five tabs (Theme, Filter, Stickers, Text, Layout) show one set of big controls at a time. Sideways and on a laptop the tools sit next to the strip.
+- 8 preset themes, or tap More options to mix your own pattern, background, decoration and text colors
 - Photo corners and photo edge color
 - Filters: Cozy, Film, Frosty, Cocoa, B&W, Glow
 - 24 holiday stickers or any emoji you type. Drag, resize, rotate, bring to front, remove

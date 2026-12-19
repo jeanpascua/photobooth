@@ -171,50 +171,49 @@ function selectSticker(i) {
   requestRender();
 }
 
-// ---------- phone tabs ----------
-// On phones the panel sections become a bottom tab bar so the strip stays on
-// screen while editing. Tapping the open tab again folds the sheet away and
-// gives the strip the room. Wider screens keep every section open.
+// ---------- editor tabs ----------
+// One tab open at a time in a panel of fixed size, so the page never scrolls
+// and the strip stays in view while editing.
 
-const phone = matchMedia("(max-width: 760px)");
-const sections = [...document.querySelectorAll(".panel details")];
-let openTab = () => {};
+const panes = [...document.querySelectorAll(".panel .pane")];
 let openTabFor = () => {};
 
 function setupTabs() {
   const bar = $("tabs");
-  let current = -1;
-  const buttons = sections.map((d, i) => {
-    const label = d.dataset.tab[0].toUpperCase() + d.dataset.tab.slice(1);
-    const b = el("button", { type: "button", textContent: label });
+  const buttons = panes.map((pane, i) => {
+    const b = el("button", { type: "button", textContent: pane.dataset.label });
     b.setAttribute("role", "tab");
-    b.onclick = () => openTab(i === current ? -1 : i);
+    b.onclick = () => openTab(i);
     bar.append(b);
     return b;
   });
-  openTab = (i) => {
-    if (!phone.matches) return;
-    current = i;
-    sections.forEach((d, j) => (d.open = j === i));
+  const openTab = (i) => {
+    panes.forEach((pane, j) => (pane.hidden = j !== i));
     buttons.forEach((b, j) => {
       b.classList.toggle("active", j === i);
       b.setAttribute("aria-selected", String(j === i));
     });
-    $("editorView").classList.toggle("sheet-open", i >= 0);
   };
   openTabFor = (name) => {
-    const i = sections.findIndex((d) => d.dataset.tab === name);
-    if (i >= 0 && i !== current) openTab(i);
+    const i = panes.findIndex((pane) => pane.dataset.tab === name);
+    if (i >= 0) openTab(i);
   };
-  const apply = () => {
-    if (phone.matches) openTab(-1);
-    else {
-      sections.forEach((d) => (d.open = true));
-      $("editorView").classList.remove("sheet-open");
-    }
-  };
-  phone.addEventListener("change", apply);
-  apply();
+  openTab(0);
+}
+
+function toggleThemeMore() {
+  const more = $("themeMore");
+  more.hidden = !more.hidden;
+  $("presets").hidden = !more.hidden;
+  $("moreBtn").textContent = more.hidden ? "More options" : "Back to themes";
+  $("moreBtn").setAttribute("aria-expanded", String(!more.hidden));
+}
+
+function buildLayouts() {
+  buildChips("layouts", Object.entries(LAYOUTS), (k) => k === state.layout.key, (k) => {
+    setLayout(k);
+    buildLayouts();
+  });
 }
 
 function addSticker(emoji) {
@@ -595,7 +594,7 @@ function wire() {
     requestRender();
   });
   $("line2Text").addEventListener("input", requestRender);
-  $("layoutSel").addEventListener("change", (e) => setLayout(e.target.value));
+  $("moreBtn").onclick = toggleThemeMore;
   $("mirror").addEventListener("change", (e) => setMirror(e.target.checked));
   $("timerBtn").onclick = cycleTimer;
   $("startBtn").onclick = runSession;
@@ -676,7 +675,7 @@ function offerRealBrowser() {
 
 // ---------- boot ----------
 
-fillSelect("layoutSel", Object.entries(LAYOUTS));
+buildLayouts();
 fillSelect("patternSel", Object.entries(PATTERNS));
 fillSelect("fontSel", Object.entries(FONTS));
 wire();

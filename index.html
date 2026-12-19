@@ -59,33 +59,26 @@
     </div>
     <div class="editor">
       <div class="strip-wrap">
-        <div class="strip-box">
-          <canvas id="strip"></canvas>
-          <div id="wrapper" class="wrapper"><span>unwrapping...</span></div>
+        <div class="strip-area">
+          <div class="strip-box">
+            <canvas id="strip"></canvas>
+            <div id="wrapper" class="wrapper"><span>unwrapping...</span></div>
+          </div>
         </div>
-        <p class="hint">Tap a sticker to select it, drag to move.</p>
         <div class="row small" id="redoRow"></div>
       </div>
 
       <div class="panel">
         <div class="tabs" id="tabs" role="tablist" aria-label="Edit"></div>
-        <details open data-tab="layout">
-          <summary>Layout</summary>
-          <div class="grid2">
-            <label>Layout <select id="layoutSel"></select></label>
-            <label class="check"><input id="mirror" type="checkbox" checked> Mirror photos</label>
-          </div>
-        </details>
 
-        <details open data-tab="theme">
-          <summary>Theme</summary>
-          <div id="presets" class="presets"></div>
-          <div class="grid2">
+        <div class="pane" data-tab="theme" data-label="Theme" role="tabpanel">
+          <div id="presets" class="presets scroller"></div>
+          <div id="themeMore" class="more-grid" hidden>
             <label>Pattern <select id="patternSel"></select></label>
             <label>Background <input id="bgColor" type="color"></label>
             <label>Decoration <input id="accentColor" type="color"></label>
             <label>Text <input id="textColor" type="color"></label>
-            <label>Photo corners
+            <label>Corners
               <select id="cornerSel">
                 <option value="0">Square</option>
                 <option value="14" selected>Soft</option>
@@ -101,36 +94,32 @@
               </select>
             </label>
           </div>
-        </details>
+          <button id="moreBtn" class="link-btn" type="button" aria-expanded="false" aria-controls="themeMore">More options</button>
+        </div>
 
-        <details open data-tab="filter">
-          <summary>Photo filter</summary>
-          <div id="filters" class="chips"></div>
-        </details>
+        <div class="pane" data-tab="filter" data-label="Filter" role="tabpanel">
+          <div id="filters" class="chips scroller"></div>
+        </div>
 
-        <details open data-tab="stickers">
-          <summary>Stickers</summary>
-          <div id="stickers" class="stickers"></div>
-          <div class="row left">
-            <input id="customEmoji" type="text" maxlength="8" placeholder="Any emoji" class="short">
+        <div class="pane" data-tab="stickers" data-label="Stickers" role="tabpanel">
+          <div id="stickers" class="stickers scroller"></div>
+          <div class="sticker-tools">
+            <button id="stSmaller" type="button" disabled>Smaller</button>
+            <button id="stBigger" type="button" disabled>Bigger</button>
+            <button id="stRotate" type="button" disabled>Rotate</button>
+            <button id="stFront" type="button" disabled>Front</button>
+            <button id="stRemove" type="button" disabled>Remove</button>
+          </div>
+          <div class="emoji-add">
+            <input id="customEmoji" type="text" maxlength="8" placeholder="Any emoji" aria-label="Any emoji">
             <button id="addEmoji" type="button">Add</button>
           </div>
-          <div class="row left small">
-            <button id="stSmaller" disabled>Smaller</button>
-            <button id="stBigger" disabled>Bigger</button>
-            <button id="stRotate" disabled>Rotate</button>
-            <button id="stFront" disabled>To front</button>
-            <button id="stRemove" disabled>Remove</button>
-          </div>
-        </details>
+        </div>
 
-        <details open data-tab="caption">
-          <summary>Caption</summary>
-          <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026">
-          <div class="grid2">
-            <label>Font
-              <select id="fontSel"></select>
-            </label>
+        <div class="pane" data-tab="text" data-label="Text" role="tabpanel">
+          <input id="caption" type="text" maxlength="32" placeholder="Friendsgiving 2026" aria-label="Caption">
+          <div class="text-opts">
+            <label>Font <select id="fontSel"></select></label>
             <label>Second line
               <select id="line2Sel">
                 <option value="date">Today's date</option>
@@ -139,9 +128,13 @@
               </select>
             </label>
           </div>
-          <input id="line2Text" type="text" maxlength="40" placeholder="Second line text" hidden>
-        </details>
+          <input id="line2Text" type="text" maxlength="40" placeholder="Second line text" aria-label="Second line text" hidden>
+        </div>
 
+        <div class="pane" data-tab="layout" data-label="Layout" role="tabpanel">
+          <div id="layouts" class="chips big scroller"></div>
+          <label class="check"><input id="mirror" type="checkbox" checked> Mirror photos</label>
+        </div>
       </div>
     </div>
   </section>
