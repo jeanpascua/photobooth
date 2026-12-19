@@ -24,7 +24,7 @@ Photos never leave your device. There is no server, no account and no tracking. 
 
 ## Light on purpose
 
-- No framework, no build step, no dependencies. Under 60 KB of HTML, CSS and JS before compression.
+- No framework, no build step, no dependencies. Under 80 KB of HTML, CSS and JS before compression.
 - Fonts are self-hosted WOFF2 files, so nothing loads from third parties.
 - The frame and filtered photos are cached on an offscreen canvas. Typing a caption or moving a sticker only redraws text and stickers.
 - Redraws are batched to one per animation frame.
