@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Camera, cropTo43, cameraMessage } from "../src/camera.js";
+import { Camera, cropTo43, frameBox, cameraMessage } from "../src/camera.js";
 import { fakeCanvas, callsNamed } from "./helpers/fake-canvas.js";
 
 test("cropTo43 on wide, tall and exact frames", () => {
@@ -101,4 +101,12 @@ test("stop during a pending start drops the late stream", async () => {
   assert.equal(late.tracks[0].stopped, true, "late tracks must be stopped");
   assert.equal(cam.stream, null);
   assert.equal(video.srcObject, null);
+});
+
+test("frameBox: upright phone frame, sideways frame, no video yet", () => {
+  // 720x960 camera on a 390x844 screen: frame shown 390x520, saved box 390x292.5
+  assert.deepEqual(frameBox(720, 960, 390, 844), { x: 0, y: 275.75, w: 390, h: 292.5 });
+  // 4:3 camera on a 16:9 laptop: box is the whole shown frame
+  assert.deepEqual(frameBox(1280, 960, 1600, 900), { x: 200, y: 0, w: 1200, h: 900 });
+  assert.equal(frameBox(0, 0, 390, 844), null);
 });

@@ -16,6 +16,18 @@ export function cropTo43(vw, vh) {
   return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw, sh };
 }
 
+// Where the saved 4:3 crop lands on screen when the whole vw x vh frame is
+// shown "contain" style inside a W x H box. Used for the bright box in
+// full-screen shooting, so what is lit up is exactly what gets saved.
+export function frameBox(vw, vh, W, H) {
+  if (!vw || !vh || !W || !H) return null;
+  const s = Math.min(W / vw, H / vh);
+  const { sw, sh } = cropTo43(vw, vh);
+  const w = sw * s;
+  const h = sh * s;
+  return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+}
+
 export function cameraMessage(errorName) {
   switch (errorName) {
     case "NotAllowedError":

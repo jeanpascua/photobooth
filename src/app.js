@@ -6,7 +6,7 @@ import { PRESETS, FONTS, STICKERS, themeFromPreset } from "./render/themes.js";
 import { FILTERS } from "./render/filters.js";
 import { StripRenderer, paintFrame, secondLine } from "./render/renderer.js";
 import { StickerBoard, spawnPoint } from "./stickers.js";
-import { Camera, cameraMessage } from "./camera.js";
+import { Camera, cameraMessage, frameBox } from "./camera.js";
 import { fileName, canShareFiles, shareBlob, downloadBlob, isInAppBrowser, externalBrowserUrl } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
@@ -274,6 +274,23 @@ async function startCamera() {
   return res.ok;
 }
 
+// Full-screen shooting: the stage covers the whole screen, the whole camera
+// frame is shown, and everything outside the part that gets saved is dimmed.
+function fitShotFrame() {
+  const stage = document.querySelector(".stage");
+  const box = frameBox(video.videoWidth, video.videoHeight, stage.clientWidth, stage.clientHeight);
+  const f = $("shotFrame");
+  f.hidden = !box;
+  if (!box) return;
+  Object.assign(f.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+}
+
+function setShooting(on) {
+  document.body.classList.toggle("shooting", on);
+  $("shotCount").textContent = "";
+  if (on) fitShotFrame();
+}
+
 async function countdownAndShoot() {
   const cd = $("countdown");
   for (let n = +$("timerSel").value; n > 0; n--) {
@@ -356,13 +373,16 @@ async function runSession() {
   updateThumbs();
 
   try {
-    for (const i of targets) {
+    setShooting(true);
+    for (const [n, i] of targets.entries()) {
+      $("shotCount").textContent = single ? `Retake ${i + 1}` : `${n + 1} of ${targets.length}`;
       state.photos[i] = await countdownAndShoot();
       if (single) state.redoIndex = -1;
       updateThumbs();
       await sleep(700);
     }
   } catch (err) {
+    setShooting(false);
     toast("Camera hiccup. Tap Start to try again.");
     console.error(err);
     $("flash").classList.remove("on");
@@ -373,6 +393,7 @@ async function runSession() {
     return;
   }
 
+  setShooting(false);
   state.busy = false;
   state.redoIndex = -1;
   setCameraControls(true);
@@ -534,6 +555,10 @@ function wire() {
   $("layoutSel").addEventListener("change", (e) => setLayout(e.target.value));
   $("mirror").addEventListener("change", (e) => video.classList.toggle("mirrored", e.target.checked));
   $("startBtn").onclick = runSession;
+  // Turning the phone or the camera changing size moves the saved box.
+  const refit = () => document.body.classList.contains("shooting") && fitShotFrame();
+  window.addEventListener("resize", refit);
+  video.addEventListener("resize", refit);
 
   $("saveBtn").onclick = download;
   $("shareBtn").onclick = share;

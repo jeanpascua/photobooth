@@ -278,6 +278,36 @@ video.mirrored { transform: scaleX(-1); }
   transition: opacity .4s ease-out;
 }
 .flash.on { opacity: 1; transition: none; }
+.shot-frame, .shot-count { display: none; }
+
+/* Full-screen shooting. The whole camera frame is shown ("contain"), and
+   the box from fitShotFrame() marks the part that gets saved; the rest is
+   dimmed by the box's huge shadow. */
+body.shooting { overflow: hidden; }
+body.shooting .stage,
+body.shooting #cameraView .stage {
+  position: fixed; inset: 0; z-index: 25;
+  width: auto; max-width: none; height: auto;
+  aspect-ratio: auto; border-radius: 0; box-shadow: none;
+  background: #000;
+}
+body.shooting .stage video { object-fit: contain; }
+body.shooting .shot-frame:not([hidden]) {
+  display: block; position: absolute;
+  border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55);
+  pointer-events: none;
+}
+body.shooting .shot-count {
+  display: block; position: absolute;
+  top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(0, 0, 0, .55); color: #fff;
+  font-weight: 600; font-size: .95rem;
+  pointer-events: none;
+}
+body.shooting .countdown { font-size: min(14rem, 40vmin); }
+
 .cam-msg {
   position: absolute; inset: 0;
   display: none; place-items: center; text-align: center;
